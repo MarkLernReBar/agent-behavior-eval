@@ -430,6 +430,27 @@ def test_null_calibrate_custom_alpha_and_seed(run_cli) -> None:
     assert payload["first_significant"]["seed"] == 9
 
 
+def test_null_calibrate_split_sample_routes_the_inner_procedure(run_cli) -> None:
+    result = run_cli(
+        "null-calibrate",
+        "--procedure",
+        "split_sample",
+        "--inner",
+        "exhaustive",
+        "--stage",
+        "pooled",
+        "--axis",
+        "a=1,2",
+        "--draws",
+        "3",
+        "--json",
+    )
+    assert result.returncode == 0, result.stderr
+    params = json.loads(result.stdout)["split_sample"]["params"]
+    assert params["inner"] == "exhaustive"
+    assert params["stage"] == "pooled"
+
+
 def test_null_calibrate_rejects_a_malformed_axis(run_cli) -> None:
     result = run_cli("null-calibrate", "--axis", "clustering", "--draws", "2")
     assert result.returncode == 2

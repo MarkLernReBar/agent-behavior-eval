@@ -7,9 +7,21 @@ An agent benchmark usually produces one scalar: latency, pass rate, failures. Th
 scalar is easy to produce and easy to fool. This repository targets four specific
 ways it lies, each with a mechanical fix rather than a promise of good faith.
 
+```mermaid
+flowchart LR
+    A[Pristine Source] --> B[Paired Control / Treatment]
+    B --> C[Negative Control Gate<br/>+ Strict Observation Contract]
+    C --> D[Null-Replay Search Calibration]
+```
+
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
+
+# from a checkout, with the dev toolchain
 pip install -e ".[dev]"
+
+# or install the package directly from GitHub
+pip install "git+https://github.com/MarkLernReBar/agent-behavior-eval.git"
 
 pytest -q
 PYTHONPATH=src python3 examples/demo.py

@@ -17,7 +17,7 @@ import argparse
 import json
 import shlex
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +36,7 @@ from .search_procedures import (
     FirstSignificant,
     Greedy,
     HillClimb,
+    Procedure,
     RandomSearch,
     SpecificationGrid,
     SplitSample,
@@ -248,28 +249,21 @@ def _grid_from_args(raw: Sequence[str]) -> SpecificationGrid:
     return SpecificationGrid.enumerate(axes)
 
 
-def _procedure_from_args(args: argparse.Namespace):
+_PROCEDURE_FACTORIES: dict[str, Callable[[int], Procedure]] = {
+    "exhaustive": lambda _budget: Exhaustive(),
+    "first_significant": lambda budget: FirstSignificant(budget=budget),
+    "random": lambda budget: RandomSearch(budget=budget),
+    "greedy": lambda budget: Greedy(budget=budget, stop_at_alpha=True),
+    "hill_climb": lambda budget: HillClimb(budget=budget),
+}
+
+
+def _procedure_from_args(args: argparse.Namespace) -> Procedure | None:
     if args.compare:
         return None
-    if args.procedure == "exhaustive":
-        return Exhaustive()
-    if args.procedure == "first_significant":
-        return FirstSignificant(budget=args.budget)
-    if args.procedure == "random":
-        return RandomSearch(budget=args.budget)
-    if args.procedure == "greedy":
-        return Greedy(budget=args.budget, stop_at_alpha=True)
-    if args.procedure == "hill_climb":
-        return HillClimb(budget=args.budget)
-    inner_name = args.inner
-    inner = {
-        "exhaustive": Exhaustive,
-        "first_significant": lambda: FirstSignificant(budget=args.budget),
-        "random": lambda: RandomSearch(budget=args.budget),
-        "greedy": lambda: Greedy(budget=args.budget, stop_at_alpha=True),
-        "hill_climb": lambda: HillClimb(budget=args.budget),
-    }[inner_name]
-    return SplitSample(inner=inner() if callable(inner) else inner, stage=args.stage)
+    if args.procedure != "split_sample":
+        return _PROCEDURE_FACTORIES[args.procedure](args.budget)
+    return SplitSample(inner=_PROCEDURE_FACTORIES[args.inner](args.budget), stage=args.stage)
 
 
 def _cmd_null_calibrate(args: argparse.Namespace) -> int:
