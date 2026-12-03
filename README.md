@@ -27,6 +27,13 @@ pytest -q
 PYTHONPATH=src python3 examples/demo.py
 ```
 
+
+## Demo Video
+
+[![Watch agent-behavior-eval demo](assets/demo-poster.png)](assets/demo.mp4)
+
+*[Watch the 18-second demo video (MP4)](assets/demo.mp4)*
+
 ## Four ways an agent benchmark lies
 
 ### 1. Scalar gaming
