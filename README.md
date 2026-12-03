@@ -167,6 +167,8 @@ distinction it claims to read.
 * It launches no provider sessions. It prepares workspaces, verifies instruments and
   calibrates searches; dispatch and runtime identity are yours to record.
 
-## Licence
+## Documentation & Licence
 
-MIT. See `LICENSE`.
+See [docs/methodology.md](docs/methodology.md) for the paired evaluation methodology, negative-control design, measurement contract, and null-search calibration math.
+
+MIT. See [LICENSE](LICENSE).
