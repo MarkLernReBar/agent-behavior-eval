@@ -52,6 +52,7 @@ __all__ = [
 _NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 _LAST_LINE = re.compile(_NUMBER)
 _NONFINITE = re.compile(r"[-+]?(?:nan|inf|infinity)", re.IGNORECASE)
+_SHA256_RE = re.compile(r"[0-9a-f]{64}")
 _DEFAULT_FAILURE_PATTERN = r"(\d+)\s+fail(?:ed|ures?|ing)?\b"
 
 
@@ -432,7 +433,7 @@ class Manifest:
         if not self.verifier.strip():
             raise MeasurementError("manifest needs a verifier identity")
         for label, digest in (("verifier_sha256", self.verifier_sha256), ("cases_sha256", self.cases_sha256)):
-            if not re.fullmatch(r"[0-9a-f]{64}", digest or ""):
+            if not _SHA256_RE.fullmatch(digest or ""):
                 raise MeasurementError(f"{label} must be a 64-character sha256 digest")
         if self.budget < 1:
             raise MeasurementError("budget must allow at least one evaluation")
